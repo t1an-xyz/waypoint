@@ -1,0 +1,656 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width, initial-scale=1"
+/><title>Waypoint • Travel Studio</title>
+<style>
+  @font-face {
+    font-family: Inter;
+    src: url(data:font/woff2;base64,FONT);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #0b0e14;
+    color: #f3f6fb;
+    font:
+      14px Inter,
+      sans-serif;
+    --line: #292e38;
+    --mint: #65edca;
+    --sub: #949fae;
+  }
+  header,
+  .row,
+  button,
+  .stop,
+  .controls,
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header {
+    height: 74px;
+    padding: 0 30px;
+    border-bottom: 1px solid var(--line);
+    background: #10131a;
+  }
+  b {
+    font-weight: 600;
+  }
+  strong {
+    font-size: 21px;
+    letter-spacing: -0.9px;
+  }
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  #logo {
+    background: var(--mint);
+    color: #081513;
+    padding: 7px;
+    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    fill: currentColor;
+  }
+  .sep {
+    height: 25px;
+    border-left: 1px solid var(--line);
+    margin: 0 13px;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    border-radius: 9px;
+    padding: 9px;
+    cursor: pointer;
+    justify-content: center;
+    font-weight: 550;
+  }
+  button:hover,
+  select:hover {
+    background: #252b36;
+    color: white;
+  }
+  .primary,
+  #play {
+    background: var(--mint);
+    color: #081715;
+    font-weight: 650;
+    padding: 12px 18px;
+  }
+  .primary:hover,
+  #play:hover {
+    background: #99ffe2;
+  }
+  .grow {
+    flex: 1;
+  }
+  button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 325px 1fr;
+    height: calc(100dvh - 74px);
+  }
+  aside {
+    background: #11141c;
+    border-right: 1px solid var(--line);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+  small,
+  .muted,
+  .controls button,
+  .bar button {
+    color: var(--sub);
+  }
+  small {
+    font-size: 12px;
+  }
+  #list {
+    overflow: auto;
+    scrollbar-width: thin;
+    margin: 24px -12px 12px;
+    padding: 0 6px;
+  }
+  .stop {
+    padding: 7px 4px;
+    cursor: pointer;
+    border-radius: 8px;
+    gap: 11px;
+  }
+  .stop:hover {
+    background: #202530;
+  }
+  .stop > svg {
+    cursor: grab;
+    color: #586170;
+    width: 15px;
+  }
+  .flag {
+    font-size: 25px;
+  }
+  .stop b {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .stop button {
+    color: #89919e;
+    padding: 5px;
+  }
+  .leg {
+    margin-left: 46px;
+    padding: 6px 0 6px 22px;
+    border-left: 1px dashed #48515e;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .leg button,
+  .outline,
+  select {
+    background: #191e28;
+    border: 1px solid #303643;
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 7px;
+  }
+  .leg svg {
+    width: 15px;
+    height: 15px;
+  }
+  .leg svg:first-child {
+    color: var(--mint);
+  }
+  #add {
+    border: 1px dashed #405354;
+    color: var(--mint);
+    padding: 13px;
+    flex: none;
+  }
+  #summary {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+  }
+  #summary b {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  section {
+    min-width: 0;
+    padding: 0 3vw 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: auto;
+  }
+  .bar,
+  .player {
+    width: 100%;
+    max-width: max(660px, calc((100dvh - 310px) * 1.7778));
+  }
+  .bar {
+    min-height: 68px;
+  }
+  .bar b {
+    font-size: 15px;
+  }
+  .bar button {
+    color: #dee3ec;
+  }
+  canvas {
+    width: 100%;
+    display: block;
+    border-radius: 15px;
+    outline: 1px solid #303744;
+    background: #050a12;
+  }
+  canvas:fullscreen {
+    object-fit: contain;
+    border-radius: 0;
+  }
+  .controls {
+    height: 74px;
+    justify-content: space-between;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .controls > div {
+    flex: 1;
+  }
+  .controls > div:last-child {
+    justify-content: end;
+  }
+  #play {
+    border-radius: 50%;
+    padding: 12px;
+  }
+  #play svg {
+    fill: currentColor;
+  }
+  #track,
+  #track * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #track {
+    position: relative;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  #ticks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--sub);
+    font-size: 11px;
+    padding-bottom: 12px;
+    background: repeating-linear-gradient(90deg, #3a404b 0 1px, transparent 1px 2.5%) bottom/100%
+      5px no-repeat;
+  }
+  #clips {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .clip {
+    flex: 1;
+    min-width: 0;
+    border-radius: 7px;
+    background: #1d2932;
+    color: #bfcdd7;
+    font-size: 12px;
+    padding: 14px 9px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .clip svg {
+    vertical-align: middle;
+    margin-right: 7px;
+    width: 16px;
+  }
+  .active {
+    background: #183d39;
+    color: var(--mint);
+    box-shadow: inset 0 0 0 1px #398878;
+  }
+  #head {
+    position: absolute;
+    top: 16px;
+    bottom: -5px;
+    background: var(--mint);
+    width: 2px;
+  }
+  #head:before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    background: inherit;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px 2px 50% 50%;
+  }
+  dialog {
+    background: #161b25;
+    color: white;
+    border: 1px solid #343c49;
+    border-radius: 18px;
+    width: min(430px, 95vw);
+    padding: 24px;
+  }
+  dialog::backdrop {
+    background: #03060bbd;
+    backdrop-filter: blur(5px);
+  }
+  dialog button,
+  dialog input,
+  dialog select {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+  }
+  dialog button {
+    justify-content: start;
+  }
+  dialog .primary {
+    justify-content: center;
+    margin-top: 20px;
+  }
+  dialog input,
+  dialog select {
+    background: #252c38;
+    cursor: auto;
+  }
+  dialog .row button {
+    width: auto;
+    margin: 0;
+  }
+  label {
+    display: block;
+    margin-top: 18px;
+    color: #ccd4df;
+  }
+  #results {
+    overflow: auto;
+    max-height: 42vh;
+  }
+  @media (max-width: 900px) {
+    main {
+      grid-template-columns: 260px 1fr;
+    }
+    aside {
+      padding: 15px;
+    }
+    .controls {
+      gap: 0;
+    }
+    .controls .row {
+      gap: 0;
+    }
+    header {
+      padding: 0 12px;
+      gap: 4px;
+    }
+    .leg {
+      padding-left: 8px;
+    }
+  }
+  @media (max-width: 730px) {
+    main {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+    }
+    section {
+      order: -1;
+    }
+    header strong,
+    header .sep,
+    #undo,
+    #redo,
+    .controls #elapsed + small {
+      display: none;
+    }
+    header {
+      height: 60px;
+      font-size: 12px;
+    }
+    header .primary {
+      padding: 10px;
+    }
+    aside {
+      border-top: 1px solid var(--line);
+    }
+    #summary {
+      margin-top: 20px;
+    }
+    .controls button {
+      padding: 6px;
+    }
+    .clip {
+      font-size: 0;
+      text-align: center;
+    }
+    .clip svg {
+      margin: 0;
+    }
+    .bar {
+      min-height: 54px;
+    }
+  }
+
+  #selection {
+    height: 34px;
+    flex: none;
+    margin-top: 10px;
+    gap: 3px;
+    color: var(--mint);
+  }
+  #selection small,
+  #selection.empty :is(b, button) {
+    display: none;
+  }
+  #selection.empty small {
+    display: block;
+    font-size: 11px;
+  }
+  #selection b {
+    flex: 1;
+    font-size: 12px;
+  }
+  #selection button {
+    padding: 6px;
+  }
+  #selection svg {
+    width: 16px;
+    height: 16px;
+  }
+  #selection button:nth-of-type(3) {
+    color: #ff9292;
+  }
+  #list {
+    margin-top: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stop.selected {
+    background: #183d39;
+    box-shadow: inset 0 0 0 1px #398878;
+  }
+  .stop.selected > svg {
+    color: var(--mint);
+  }
+  .stop[data-drop='before'] {
+    box-shadow: inset 0 3px var(--mint);
+  }
+  .stop[data-drop='after'] {
+    box-shadow: inset 0 -3px var(--mint);
+  }
+
+  #selection [hidden] {
+    display: none;
+  }
+  #selection #legSpeed,
+  .leg .legRate {
+    background: #203932;
+    color: var(--mint);
+    border: 1px solid #31594f;
+    border-radius: 7px;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .leg {
+    cursor: pointer;
+    margin-left: 17px;
+    padding: 5px 6px 5px 10px;
+    gap: 7px;
+    border-radius: 6px;
+  }
+  .leg:hover {
+    background: #202530;
+  }
+  .leg.picked {
+    background: #193733;
+    box-shadow: inset 0 0 0 1px #398878;
+  }
+  .leg small {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+  }
+  .leg .legRate {
+    min-width: 42px;
+    padding: 6px;
+  }
+  .leg.picked .legRate,
+  #selection #legSpeed:hover,
+  .leg .legRate:hover,
+  .presets button.chosen {
+    background: var(--mint);
+    color: #081715;
+  }
+  .presets {
+    gap: 4px;
+  }
+  .presets button {
+    padding: 10px 0;
+    justify-content: center;
+    background: #262e3c;
+    font-size: 13px;
+  }
+  #clips {
+    gap: 0;
+  }
+  .clip {
+    flex: none;
+    padding: 14px 0;
+    border: 2px solid #0b0e14;
+  }
+  .clip svg {
+    margin-left: 8px;
+  }
+  @media (max-width: 900px) {
+    .leg {
+      margin-left: 0;
+      padding-left: 4px;
+      gap: 4px;
+    }
+    .leg .transport {
+      padding: 7px 6px;
+    }
+  }
+  #list {
+    padding-block: 13px;
+  }
+  .stop {
+    position: relative;
+    scroll-margin-block: 13px;
+  }
+  .stop .insert {
+    position: absolute;
+    left: 5px;
+    width: 24px;
+    height: 24px;
+    z-index: 2;
+    padding: 2px;
+    border: 2px solid #11141c;
+    border-radius: 50%;
+    background: var(--mint);
+    color: #081715;
+    opacity: 0;
+    transition:
+      opacity 0.12s,
+      transform 0.12s;
+  }
+  .insert.before {
+    top: -12px;
+  }
+  .insert.after {
+    bottom: -12px;
+  }
+  .insert svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.6;
+  }
+  .stop:hover .insert,
+  .stop .insert:focus-visible {
+    opacity: 1;
+  }
+  .stop .insert:hover {
+    background: #afffe9;
+    transform: scale(1.12);
+  }
+  @media (hover: none) {
+    .stop .insert {
+      opacity: 1;
+    }
+  }
+</style>
+<header>
+  <svg id="logo" viewBox="0 0 24 24"><path d="M2 10L22 2 14 22 11 13 18 6 9 12Z" /></svg
+  ><strong>Waypoint</strong><span class="sep"></span><button id="name"></button>
+  <div class="grow"></div>
+  <button id="undo" title="Undo" data-i="undo-2"></button
+  ><button id="redo" title="Redo" data-i="redo-2"></button><span class="sep"></span
+  ><button class="primary" id="export" data-i="download">Export video</button>
+</header>
+<main>
+  <aside>
+    <div class="row">
+      <h2 class="grow">Itinerary</h2>
+      <small id="count"></small>
+    </div>
+    <div id="selection" class="row"></div>
+    <div id="list"></div>
+    <button id="add" data-i="plus">Add stop</button>
+    <div style="height: 24px; flex-shrink: 0"></div>
+    <div id="summary"></div>
+  </aside>
+  <section>
+    <div class="bar">
+      <b class="grow">Preview</b
+      ><a
+        hidden
+        id="imagery"
+        style="color: var(--sub); font-size: 11px"
+        target="_blank"
+        rel="noopener"
+        href="https://nasa-gibs.github.io/gibs-api-docs/"
+        >Satellite · NASA</a
+      ><button id="format" class="outline">16:9</button
+      ><button id="settings" class="outline" data-i="settings-2">Customize</button>
+    </div>
+    <div class="player">
+      <canvas id="view"></canvas>
+      <div class="controls">
+        <div><span id="elapsed"></span><small id="total"></small></div>
+        <div class="row" style="justify-content: center">
+          <button id="prev" title="Previous leg" data-i="skip-back"></button
+          ><button id="play" title="Play or pause"></button
+          ><button id="next" title="Next leg" data-i="skip-forward"></button>
+        </div>
+        <div class="row">
+          <select id="speed" title="Preview speed only" aria-label="Playback speed">
+            <option>0.5×</option>
+            <option selected>1×</option>
+            <option>1.5×</option>
+            <option>2×</option></select
+          ><button title="Fullscreen" id="full" data-i="maximize"></button>
+        </div>
+      </div>
+      <div id="track">
+        <div id="ticks"></div>
+        <div id="clips"></div>
+        <div id="head"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="modal"></dialog>
+<script>
+  CODE
+</script>
